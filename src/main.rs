@@ -14,7 +14,7 @@ use ratatui::{
 };
 
 use crate::{
-    vm::{Effect, Error, VM},
+    vm::{Effect, VM},
     vm_runner::Controller,
 };
 
@@ -65,23 +65,15 @@ impl App {
         self.vm.cmds.send(cmd).await.wrap_err("Failed to send")
     }
 
-    async fn handle_result(&mut self, result: Result<Effect, Error>) -> color_eyre::Result<()> {
+    async fn handle_result(&mut self, result: Result<Effect, String>) -> color_eyre::Result<()> {
         match result {
             Ok(Effect::Print(c)) => self.printed.push(c),
             Ok(Effect::Halt) => {
                 self.printed.push_str(&format!("Halt!"));
                 self.request_state().await?;
             }
-            Err(Error::InvalidOperand(val)) => {
-                self.printed.push_str(&format!("Invalid operand {val:X}!"));
-                self.request_state().await?;
-            }
-            Err(Error::Unimplemented(op)) => {
-                self.printed.push_str(&format!("Unimplemented {op:X}!"));
-                self.request_state().await?;
-            }
-            Err(Error::IpOoB(ip)) => {
-                self.printed.push_str(&format!("ip oob {ip}!"));
+            Err(msg) => {
+                self.printed.push_str(&msg);
                 self.request_state().await?;
             }
         }
@@ -124,7 +116,7 @@ impl Widget for &App {
         let n = n_hor * instrs.height as usize;
         let start = (self.last_state.ip as i32 - n as i32 / 3).max(0) as usize;
         let start = start / n_hor * n_hor;
-        let visible_instrs = self.last_state.rom[start..].iter().take(n as usize);
+        let visible_instrs = self.last_state.mem[start..].iter().take(n as usize);
         let mut rows = Vec::new();
         for row in &visible_instrs.chunks(n_hor) {
             let row: Vec<_> = row.map(|v| format!("{v:X>04}")).collect();

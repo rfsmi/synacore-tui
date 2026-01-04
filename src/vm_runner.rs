@@ -8,19 +8,19 @@ use tokio::sync::{
     oneshot,
 };
 
-use crate::vm::{Effect, Error, VM};
+use crate::vm::{Effect, VM};
 
 pub struct Runner {
     vm: VM,
     paused: bool,
     cmds: Receiver<Cmd>,
-    results: Sender<Result<Effect, Error>>,
+    results: Sender<Result<Effect, String>>,
 }
 
 #[derive(Debug)]
 pub struct Controller {
     pub cmds: Sender<Cmd>,
-    pub results: Receiver<Result<Effect, Error>>,
+    pub results: Receiver<Result<Effect, String>>,
 }
 
 pub fn runner(vm: VM) -> (Runner, Controller) {
