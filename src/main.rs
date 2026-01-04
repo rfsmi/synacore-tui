@@ -149,6 +149,7 @@ impl Widget for &App {
             lines.push(Line::from(format!("{val:>04}")));
         }
         Paragraph::new(lines)
+            .centered()
             .block(Block::bordered().title("Stack").title_alignment(Center))
             .render(stack, buf);
     }
